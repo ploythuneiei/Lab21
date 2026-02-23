@@ -1,9 +1,101 @@
 #include <windows.h>
+#include <cstdlib>
+#include <stdio.h>
+
+HWND textfield,TextBox1,TextBox2,button1,button2,button3,button4;
+char text1[20];
+char text2[20];
 
 /* This is where all the input to the window goes to */
 LRESULT CALLBACK WndProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam) {
 	switch(Message) {
+		case WM_CREATE:
+
+		textfield = CreateWindow(TEXT("STATIC"),
+								TEXT("Please input two numbers"),
+								WS_VISIBLE | WS_CHILD | WS_BORDER,
+								20, 20, 200, 25,
+								hwnd, NULL, NULL, NULL);
+
+		TextBox1 = CreateWindow(TEXT("EDIT"),
+								TEXT(""),
+								WS_VISIBLE | WS_CHILD | WS_BORDER,
+								35, 55, 160, 25,
+								hwnd, NULL, NULL, NULL);
 		
+		TextBox2 = CreateWindow(TEXT("EDIT"),
+								TEXT(""),
+								WS_VISIBLE | WS_CHILD | WS_BORDER,
+								35, 85, 160, 25,
+								hwnd, NULL, NULL, NULL); 
+
+		button1 = CreateWindow(TEXT("BUTTON"),
+								TEXT("+"),
+								WS_VISIBLE | WS_CHILD | WS_BORDER,
+								60, 120, 25, 25,
+								hwnd, (HMENU) 1, NULL, NULL);
+
+		button2 = CreateWindow(TEXT("BUTTON"),
+								TEXT("-"),
+								WS_VISIBLE | WS_CHILD | WS_BORDER,
+								90, 120, 25, 25,
+								hwnd, (HMENU) 2, NULL, NULL);
+								
+		button3 = CreateWindow(TEXT("BUTTON"),
+								TEXT("*"),
+								WS_VISIBLE | WS_CHILD | WS_BORDER,
+								120, 120, 25, 25,
+								hwnd, (HMENU) 3, NULL, NULL);
+								
+		button4 = CreateWindow(TEXT("BUTTON"),
+								TEXT("/"),
+								WS_VISIBLE | WS_CHILD | WS_BORDER,
+								150, 120, 25, 25,
+								hwnd, (HMENU) 4, NULL, NULL);						
+
+		break;	
+
+		case WM_COMMAND:
+		double num1, num2, result;
+		char temp[100];
+
+		GetWindowTextA(TextBox1, text1, 20);
+		GetWindowTextA(TextBox2, text2, 20);
+
+		num1 = atof(text1);
+		num2 = atof(text2);
+
+			switch (LOWORD(wParam))
+		{
+		case 1: // +
+			result = num1 + num2;
+			sprintf(temp, "%f", result);
+			MessageBoxA(hwnd, temp, "Result", MB_OK);
+			break;
+
+		case 2: // -
+			result = num1 - num2;
+			sprintf(temp, "%f", result);
+			MessageBoxA(hwnd, temp, "Result", MB_OK);
+			break;
+
+		case 3: // *
+			result = num1 * num2;
+			sprintf(temp, "%f", result);
+			MessageBoxA(hwnd, temp, "Result", MB_OK);
+			break;
+
+		case 4: // /
+			if (num2 == 0) {
+				MessageBoxA(hwnd, "Cannot divide by zero", "Error", MB_OK);
+			} else {
+				result = num1 / num2;
+				sprintf(temp, "%f", result);
+				MessageBoxA(hwnd, temp, "Result", MB_OK);
+			}
+			break;
+		}
+		break;
 		/* Upon destruction, tell the main thread to stop */
 		case WM_DESTROY: {
 			PostQuitMessage(0);
@@ -31,28 +123,30 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	wc.hCursor	 = LoadCursor(NULL, IDC_ARROW);
 	
 	/* White, COLOR_WINDOW is just a #define for a system color, try Ctrl+Clicking it */
-	wc.hbrBackground = (HBRUSH)(COLOR_WINDOW+1);
-	wc.lpszClassName = "WindowClass";
+	wc.hbrBackground = (HBRUSH)(COLOR_HIGHLIGHT+1);
+	wc.lpszClassName = TEXT("WindowClass");
 	wc.hIcon	 = LoadIcon(NULL, IDI_APPLICATION); /* Load a standard icon */
 	wc.hIconSm	 = LoadIcon(NULL, IDI_APPLICATION); /* use the name "A" to use the project icon */
 
 	if(!RegisterClassEx(&wc)) {
-		MessageBox(NULL, "Window Registration Failed!","Error!",MB_ICONEXCLAMATION|MB_OK);
+		MessageBox(NULL, TEXT("Window Registration Failed!"),TEXT("Error!"),MB_ICONEXCLAMATION|MB_OK);
 		return 0;
 	}
 
-	hwnd = CreateWindowEx(WS_EX_CLIENTEDGE,"WindowClass","Caption",WS_VISIBLE|WS_OVERLAPPEDWINDOW,
+	hwnd = CreateWindowEx(WS_EX_CLIENTEDGE,TEXT("WindowClass"),TEXT("My Calculator"),WS_OVERLAPPEDWINDOW | WS_VISIBLE,
 		CW_USEDEFAULT, /* x */
 		CW_USEDEFAULT, /* y */
-		640, /* width */
-		480, /* height */
+		250, /* width */
+		200, /* height */
 		NULL,NULL,hInstance,NULL);
 
 	if(hwnd == NULL) {
-		MessageBox(NULL, "Window Creation Failed!","Error!",MB_ICONEXCLAMATION|MB_OK);
+		MessageBox(NULL, TEXT("Window Creation Failed!"),TEXT("Error!"),MB_ICONEXCLAMATION|MB_OK);
 		return 0;
 	}
 
+	ShowWindow(hwnd, nCmdShow);
+	UpdateWindow(hwnd);
 	/*
 		This is the heart of our program where all input is processed and 
 		sent to WndProc. Note that GetMessage blocks code flow until it receives something, so
